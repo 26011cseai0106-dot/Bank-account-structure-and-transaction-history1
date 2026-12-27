@@ -1,0 +1,138 @@
+#include <stdio.h>
+#include <time.h>
+
+struct Address
+{
+    char city[30];
+    char street[30];
+};
+
+struct Account
+{
+    int accountNo;
+    char name[30];
+    struct Address address;
+    float balance;
+    int transactionNo;
+};
+
+void logTransaction(struct Account *a, char type[], float amount)
+{
+    FILE *fp;
+    time_t t;
+    time(&t);
+
+    fp = fopen("statement.txt", "a");
+
+    if (fp != NULL)
+    {
+        a->transactionNo++;
+
+        fprintf(fp, "Transaction No: %d\n", a->transactionNo);
+        fprintf(fp, "Date: %s", ctime(&t));
+        fprintf(fp, "Type: %s\n", type);
+        fprintf(fp, "Amount: %.2f\n", amount);
+        fprintf(fp, "Balance: %.2f\n\n", a->balance);
+
+        fclose(fp);
+    }
+}
+
+void deposit(struct Account *a)
+{
+    float amount;
+
+    printf("Enter deposit amount: ");
+    scanf("%f", &amount);
+
+    if (amount > 0)
+    {
+        a->balance += amount;
+        printf("Deposit successful!\n");
+        logTransaction(a, "Deposit", amount);
+    }
+    else
+        printf("Invalid amount!\n");
+}
+
+void withdraw(struct Account *a)
+{
+    float amount;
+
+    printf("Enter withdrawal amount: ");
+    scanf("%f", &amount);
+
+    if (amount > 0 && amount <= a->balance)
+    {
+        a->balance -= amount;
+        printf("Withdrawal successful!\n");
+        logTransaction(a, "Withdrawal", amount);
+    }
+    else
+        printf("Insufficient balance or invalid amount!\n");
+}
+
+void balanceInquiry(struct Account *a)
+{
+    printf("Account Balance: %.2f\n", a->balance);
+}
+
+int main()
+{
+    struct Account a;
+    int choice;
+
+    a.transactionNo = 0;
+
+    printf("Enter Account Number: ");
+    scanf("%d", &a.accountNo);
+
+    printf("Enter Account Holder Name: ");
+    scanf("%s", a.name);
+
+    printf("Enter City: ");
+    scanf("%s", a.address.city);
+
+    printf("Enter Street: ");
+    scanf("%s", a.address.street);
+
+    printf("Enter Initial Balance: ");
+    scanf("%f", &a.balance);
+
+    do
+    {
+        printf("\n--- BANK MENU ---\n");
+        printf("1. Deposit\n");
+        printf("2. Withdraw\n");
+        printf("3. Balance Inquiry\n");
+        printf("4. Exit\n");
+
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                deposit(&a);
+                break;
+
+            case 2:
+                withdraw(&a);
+                break;
+
+            case 3:
+                balanceInquiry(&a);
+                break;
+
+            case 4:
+                printf("Thank you!\n");
+                break;
+
+            default:
+                printf("Invalid choice!\n");
+        }
+
+    } while (choice != 4);
+
+    return 0;
+}
